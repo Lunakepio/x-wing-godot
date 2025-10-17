@@ -1,0 +1,42 @@
+[gd_resource type="VisualShader" load_steps=3 format=3 uid="uid://c5hto6kw8mj3x"]
+
+[sub_resource type="VisualShaderNodeColorParameter" id="VisualShaderNodeColorParameter_d6n4t"]
+parameter_name = "ball_color"
+
+[sub_resource type="VisualShaderNodeFresnel" id="VisualShaderNodeFresnel_0aqfe"]
+
+[resource]
+code = "shader_type spatial;
+render_mode blend_add, depth_draw_opaque, depth_test_default, cull_back, diffuse_lambert, specular_schlick_ggx, unshaded, ambient_light_disabled, fog_disabled;
+
+uniform vec4 ball_color : source_color;
+
+
+
+void vertex() {
+// ColorParameter:2
+	vec4 n_out2p0 = ball_color;
+
+
+// Fresnel:3
+	float n_in3p3 = 1.00000;
+	float n_out3p0 = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), n_in3p3);
+
+
+// Output:0
+	COLOR.rgb = vec3(n_out2p0.xyz);
+	COLOR.a = n_out3p0;
+
+
+}
+"
+modes/blend = 1
+flags/unshaded = true
+flags/ambient_light_disabled = true
+flags/fog_disabled = true
+nodes/vertex/0/position = Vector2(260, 140)
+nodes/vertex/2/node = SubResource("VisualShaderNodeColorParameter_d6n4t")
+nodes/vertex/2/position = Vector2(-200, 160)
+nodes/vertex/3/node = SubResource("VisualShaderNodeFresnel_0aqfe")
+nodes/vertex/3/position = Vector2(-180, 400)
+nodes/vertex/connections = PackedInt32Array(2, 0, 0, 6, 3, 0, 0, 7)

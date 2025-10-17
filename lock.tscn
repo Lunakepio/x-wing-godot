@@ -1,0 +1,100 @@
+[gd_scene load_steps=8 format=3 uid="uid://dxnby6wjxqwsn"]
+
+[ext_resource type="Script" uid="uid://g76k4dj8ufwp" path="res://lock.gd" id="1_l5ccq"]
+[ext_resource type="FontFile" uid="uid://srbxpvge6r4j" path="res://Orbitron-VariableFont_wght.ttf" id="2_x87c7"]
+
+[sub_resource type="FontVariation" id="FontVariation_y8v6n"]
+base_font = ExtResource("2_x87c7")
+variation_opentype = {
+2003265652: 800
+}
+spacing_glyph = 10
+
+[sub_resource type="LabelSettings" id="LabelSettings_uvtj7"]
+font = SubResource("FontVariation_y8v6n")
+font_color = Color(6.125, 2.381, 1.898, 1)
+
+[sub_resource type="Animation" id="Animation_y8v6n"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Label:text")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [""]
+}
+
+[sub_resource type="Animation" id="Animation_x87c7"]
+resource_name = "lock"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Label:text")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.26666668, 0.63333327),
+"transitions": PackedFloat32Array(1, 1.4142141),
+"update": 0,
+"values": ["", "LOCKED!"]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_uvtj7"]
+_data = {
+&"RESET": SubResource("Animation_y8v6n"),
+&"lock": SubResource("Animation_x87c7")
+}
+
+[node name="Control" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1080.0
+offset_bottom = 1080.0
+size_flags_horizontal = 4
+script = ExtResource("1_l5ccq")
+
+[node name="parent" type="Node2D" parent="."]
+position = Vector2(540, 540)
+scale = Vector2(0.71, 0.71)
+
+[node name="arm-top" type="Polygon2D" parent="parent"]
+position = Vector2(0, -270)
+rotation = 3.1415927
+color = Color(18.892157, 18.892157, 18.892157, 1)
+antialiased = true
+polygon = PackedVector2Array(56, 0, 72, -16, 0, -56, -72, -16, -56, 0, 0, -32)
+
+[node name="arm-bottom" type="Polygon2D" parent="parent"]
+position = Vector2(0, 270)
+antialiased = true
+polygon = PackedVector2Array(56, 0, 72, -16, 0, -56, -72, -16, -56, 0, 0, -32)
+
+[node name="arm-left" type="Polygon2D" parent="parent"]
+position = Vector2(-270, 0)
+rotation = 1.5707964
+antialiased = true
+polygon = PackedVector2Array(56, 0, 72, -16, 0, -56, -72, -16, -56, 0, 0, -32)
+
+[node name="arm-right" type="Polygon2D" parent="parent"]
+position = Vector2(270, 0)
+rotation = -1.5707964
+antialiased = true
+polygon = PackedVector2Array(56, 0, 72, -16, 0, -56, -72, -16, -56, 0, 0, -32)
+
+[node name="Label" type="Label" parent="."]
+layout_mode = 0
+offset_left = 567.0
+offset_top = 570.0
+offset_right = 718.0
+offset_bottom = 593.0
+label_settings = SubResource("LabelSettings_uvtj7")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_uvtj7")
+}

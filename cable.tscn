@@ -1,0 +1,23 @@
+[gd_scene load_steps=5 format=3 uid="uid://dbcci803tdyct"]
+
+[ext_resource type="Script" uid="uid://dsuddpyxovat4" path="res://cable.gd" id="1_omul7"]
+
+[sub_resource type="Curve3D" id="Curve3D_3ytm0"]
+
+[sub_resource type="TubeTrailMesh" id="TubeTrailMesh_omul7"]
+radius = 0.976
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3ytm0"]
+albedo_color = Color(0, 0, 0, 1)
+
+[node name="Node3D" type="Node3D"]
+script = ExtResource("1_omul7")
+gravity = Vector3(0, -1, 0)
+
+[node name="Path3D" type="Path3D" parent="."]
+curve = SubResource("Curve3D_3ytm0")
+debug_custom_color = Color(18.892157, 0, 0, 1)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Path3D"]
+mesh = SubResource("TubeTrailMesh_omul7")
+surface_material_override/0 = SubResource("StandardMaterial3D_3ytm0")

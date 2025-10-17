@@ -1,0 +1,225 @@
+[gd_scene load_steps=18 format=3 uid="uid://j7nefc27vu5u"]
+
+[ext_resource type="Texture2D" uid="uid://bwpqbh0l3scd7" path="res://terrain/citrus_orchard_puresky_4k.exr" id="3_71loq"]
+[ext_resource type="PackedScene" uid="uid://cf3sqpe8i4amf" path="res://terrain/atat.tscn" id="3_osy7a"]
+[ext_resource type="PackedScene" uid="uid://brgvudnihidoq" path="res://terrain/snowspeeder.tscn" id="4_osy7a"]
+[ext_resource type="Script" uid="uid://d3q41i1ysor2f" path="res://player-snow.gd" id="4_tmlx0"]
+[ext_resource type="PackedScene" uid="uid://dbcci803tdyct" path="res://cable.tscn" id="6_d6wqr"]
+[ext_resource type="PackedScene" uid="uid://cpg4kou1it3pl" path="res://terrain/hoth-terrain.tscn" id="6_txyno"]
+[ext_resource type="PackedScene" uid="uid://bnxyd67vj848r" path="res://terrain/sketchfab_scene.tscn" id="7_txyno"]
+[ext_resource type="Script" uid="uid://b0hlnvjyikha4" path="res://atst.gd" id="7_yldt5"]
+
+[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_osy7a"]
+panorama = ExtResource("3_71loq")
+
+[sub_resource type="Sky" id="Sky_7mycd"]
+sky_material = SubResource("PanoramaSkyMaterial_osy7a")
+process_mode = 2
+radiance_size = 4
+
+[sub_resource type="Environment" id="Environment_tmlx0"]
+background_mode = 2
+sky = SubResource("Sky_7mycd")
+tonemap_mode = 3
+tonemap_white = 6.02
+ssao_enabled = true
+ssao_radius = 0.22
+ssao_intensity = 4.04
+ssil_radius = 50.0
+ssil_intensity = 1000.0
+sdfgi_use_occlusion = true
+sdfgi_min_cell_size = 16.0
+glow_enabled = true
+glow_levels/1 = 0.33
+glow_levels/6 = 6.33
+glow_normalized = true
+glow_strength = 0.8
+glow_bloom = 0.39
+glow_blend_mode = 1
+glow_hdr_threshold = 0.0
+glow_hdr_luminance_cap = 256.0
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.0875
+volumetric_fog_anisotropy = 0.69
+volumetric_fog_length = 13.8
+
+[sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_d6wqr"]
+dof_blur_far_distance = 600.0
+dof_blur_near_enabled = true
+dof_blur_near_distance = 25.0
+dof_blur_amount = 0.0
+
+[sub_resource type="Shader" id="Shader_tmlx0"]
+code = "// NOTE: Shader automatically converted from Godot Engine 4.5.stable's StandardMaterial3D.
+
+shader_type spatial;
+render_mode blend_add, depth_draw_never, cull_back, unshaded;
+
+uniform vec4 albedo : source_color;
+uniform sampler2D texture_albedo : source_color, filter_linear_mipmap, repeat_enable;
+uniform ivec2 albedo_texture_size;
+uniform float point_size : hint_range(0.1, 128.0, 0.1);
+
+uniform float roughness : hint_range(0.0, 1.0);
+uniform sampler2D texture_metallic : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform vec4 metallic_texture_channel;
+uniform sampler2D texture_roughness : hint_roughness_r, filter_linear_mipmap, repeat_enable;
+
+uniform float specular : hint_range(0.0, 1.0, 0.01);
+uniform float metallic : hint_range(0.0, 1.0, 0.01);
+
+uniform vec3 uv1_scale;
+uniform vec3 uv1_offset;
+uniform vec3 uv2_scale;
+uniform vec3 uv2_offset;
+
+void vertex() {
+	UV = UV * uv1_scale.xy + uv1_offset.xy;
+
+	// Billboard Mode: Enabled
+	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(
+			MAIN_CAM_INV_VIEW_MATRIX[0],
+			MAIN_CAM_INV_VIEW_MATRIX[1],
+			MAIN_CAM_INV_VIEW_MATRIX[2],
+			MODEL_MATRIX[3]);
+	MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
+}
+
+void fragment() {
+	vec2 base_uv = UV;
+	vec2 center = vec2(0.5);
+	float dist = distance(base_uv, center);
+
+	vec4 albedo_tex = texture(texture_albedo, base_uv);
+	ALBEDO = albedo.rgb * albedo_tex.rgb;
+	if(dist > 0.3){
+		discard;
+	}
+
+	float metallic_tex = dot(texture(texture_metallic, base_uv), metallic_texture_channel);
+	METALLIC = metallic_tex * metallic;
+	SPECULAR = specular;
+
+	vec4 roughness_texture_channel = vec4(1.0, 0.0, 0.0, 0.0);
+	float roughness_tex = dot(texture(texture_roughness, base_uv), roughness_texture_channel);
+	ROUGHNESS = roughness_tex * roughness;
+
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_d6wqr"]
+render_priority = 0
+shader = SubResource("Shader_tmlx0")
+shader_parameter/albedo = Color(3.1229057, 3.1229057, 3.1229057, 1)
+shader_parameter/albedo_texture_size = Vector2i(0, 0)
+shader_parameter/point_size = 1.0
+shader_parameter/roughness = 1.0
+shader_parameter/metallic_texture_channel = Vector4(1, 0, 0, 0)
+shader_parameter/specular = 0.5
+shader_parameter/metallic = 0.0
+shader_parameter/uv1_scale = Vector3(1, 1, 1)
+shader_parameter/uv1_offset = Vector3(0, 0, 0)
+shader_parameter/uv2_scale = Vector3(1, 1, 1)
+shader_parameter/uv2_offset = Vector3(0, 0, 0)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_d6wqr"]
+emission_shape_scale = Vector3(1000, 300, 10000)
+emission_shape = 3
+emission_box_extents = Vector3(1, 1, 1)
+direction = Vector3(3.23, 0, 0)
+spread = 180.0
+initial_velocity_max = 20.8
+gravity = Vector3(3.75, -9.8, 4.005)
+
+[sub_resource type="QuadMesh" id="QuadMesh_txyno"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_txyno"]
+size = Vector3(1.515, 2.66, 3.23)
+
+[node name="Node3D" type="Node3D"]
+
+[node name="camera_node" type="Camera3D" parent="."]
+transform = Transform3D(0.25881907, 0, 0.9659258, 0, 1, 0, -0.9659258, 0, 0.25881907, 12, 8, 4)
+current = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_tmlx0")
+camera_attributes = SubResource("CameraAttributesPractical_d6wqr")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.18342255, -0.59480494, -0.7826643, -0.39503017, -0.6844615, 0.6127512, -0.9001708, 0.42156833, -0.10942022, 0, 147.23622, -1.104326)
+light_intensity_lux = 88679.25
+light_color = Color(0.9847339, 0.8188618, 0.4929816, 1)
+light_volumetric_fog_energy = 1.4
+shadow_enabled = true
+directional_shadow_split_1 = 0.04
+directional_shadow_split_2 = 0.11
+directional_shadow_split_3 = 0.33
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 299.0
+
+[node name="Sketchfab_Scene" parent="." instance=ExtResource("3_osy7a")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -123, 5, 59)
+
+[node name="at-at-leg" type="Node3D" parent="Sketchfab_Scene"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2872849, 8.249032, -5.1952305)
+
+[node name="Camera3D" type="Camera3D" parent="Sketchfab_Scene"]
+transform = Transform3D(0.31883892, -0.040055107, 0.088591486, 0.031773575, 0.32998112, 0.034842823, -0.091887444, -0.024883136, 0.31945056, 7.666664, 12.16405, 52.874104)
+fov = 50.0
+
+[node name="CharacterBody3D" type="CharacterBody3D" parent="." node_paths=PackedStringArray("camera_node", "camera_target", "atatOne")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -82, 49.895485, 346.1325)
+script = ExtResource("4_tmlx0")
+camera_node = NodePath("../camera_node")
+camera_target = NodePath("camera-orbit/camera_target")
+atatOne = NodePath("../Sketchfab_Scene/at-at-leg")
+
+[node name="model_node" parent="CharacterBody3D" instance=ExtResource("4_osy7a")]
+
+[node name="gun-1" type="Node3D" parent="CharacterBody3D/model_node"]
+transform = Transform3D(0.99999845, 0, 0.0017453283, 0, 1, 0, -0.0017453283, 0, 0.99999845, -1.6306, 0.12207413, 4.2612305)
+
+[node name="gun-2" type="Node3D" parent="CharacterBody3D/model_node"]
+transform = Transform3D(0.99999845, 0, 0.0017453283, 0, 1, 0, -0.0017453283, 0, 0.99999845, 1.5975266, 0.12207413, 4.2612305)
+
+[node name="harpoon" type="Node3D" parent="CharacterBody3D/model_node"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.81101227, -3.677124)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CharacterBody3D"]
+
+[node name="camera-orbit" type="Node3D" parent="CharacterBody3D"]
+
+[node name="camera_target" type="Node3D" parent="CharacterBody3D/camera-orbit"]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.5258789e-05, 4.7159996, -12.55957)
+
+[node name="GPUParticles3D" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -528, 244, 158)
+material_override = SubResource("ShaderMaterial_d6wqr")
+extra_cull_margin = 16384.0
+ignore_occlusion_culling = true
+amount = 100000
+lifetime = 16.380000000000003
+fixed_fps = 60
+process_material = SubResource("ParticleProcessMaterial_d6wqr")
+draw_pass_1 = SubResource("QuadMesh_txyno")
+
+[node name="cable" parent="." node_paths=PackedStringArray("speeder", "atat_leg") instance=ExtResource("6_d6wqr")]
+speeder = NodePath("../CharacterBody3D/model_node/harpoon")
+atat_leg = NodePath("../Sketchfab_Scene/at-at-leg")
+segment_mass = 0.01
+constraint_damping = 15.0
+rope_thickness = 0.035
+
+[node name="Hoth" parent="." instance=ExtResource("6_txyno")]
+transform = Transform3D(1500, 0, 0, 0, 1500, 0, 0, 0, 1500, -2718.38, -48.462, -1.329)
+
+[node name="CharacterBody3D2" type="CharacterBody3D" parent="." groups=["Enemies"]]
+transform = Transform3D(5.175, 0, 0, 0, 5.175, 0, 0, 0, 5.175, 0, 19.348328, 15.586571)
+script = ExtResource("7_yldt5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CharacterBody3D2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2777586, 0.59789276)
+shape = SubResource("BoxShape3D_txyno")
+
+[node name="Sketchfab_Scene" parent="CharacterBody3D2" instance=ExtResource("7_txyno")]

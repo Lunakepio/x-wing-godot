@@ -1,0 +1,27 @@
+[gd_resource type="ParticleProcessMaterial" load_steps=5 format=3 uid="uid://8iq5nef8equ6"]
+
+[sub_resource type="Gradient" id="Gradient_j4sxf"]
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_m5xho"]
+gradient = SubResource("Gradient_j4sxf")
+
+[sub_resource type="Curve" id="Curve_kmxf7"]
+_limits = [0.0, 3.9647217, 0.0, 1.0]
+_data = [Vector2(0, 1.9823608), 0.0, 0.0, 0, 0, Vector2(1, 2.4055614), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_l04k4"]
+curve = SubResource("Curve_kmxf7")
+
+[resource]
+emission_shape = 1
+emission_sphere_radius = 7.0
+angle_min = -360.0
+angle_max = 360.00003
+gravity = Vector3(0, 1, 0)
+scale_max = 3.0
+scale_curve = SubResource("CurveTexture_l04k4")
+color_ramp = SubResource("GradientTexture1D_m5xho")
+anim_speed_min = 1.0
+anim_speed_max = 3.29

@@ -1,0 +1,30 @@
+[gd_scene load_steps=6 format=3 uid="uid://tkr1ca7budve"]
+
+[ext_resource type="Shader" uid="uid://bbtb26xsxifb" path="res://pp.gdshader" id="1_70q0b"]
+[ext_resource type="Script" uid="uid://cunir05ohvmfd" path="res://colorgrading.gd" id="1_acog1"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_acog1"]
+render_priority = -128
+shader = ExtResource("1_70q0b")
+shader_parameter/uSaturation = -0.18799996142999997
+shader_parameter/uVibrancy = 0.25000005937500003
+shader_parameter/uChromaticAberration = 0.10400005243999999
+
+[sub_resource type="QuadMesh" id="QuadMesh_j3bqk"]
+flip_faces = true
+size = Vector2(2, 2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tu2ny"]
+
+[node name="Node3D" type="Node3D"]
+script = ExtResource("1_acog1")
+
+[node name="postprocess" type="MeshInstance3D" parent="."]
+material_override = SubResource("ShaderMaterial_acog1")
+transparency = 1.0
+extra_cull_margin = 16384.0
+ignore_occlusion_culling = true
+mesh = SubResource("QuadMesh_j3bqk")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_tu2ny")

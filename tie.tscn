@@ -1,0 +1,103 @@
+[gd_scene load_steps=13 format=3 uid="uid://dc3h671j8urj0"]
+
+[ext_resource type="Script" uid="uid://cs0d8ybdqxdpa" path="res://tie-fighter.gd" id="1_2c11c"]
+[ext_resource type="PackedScene" uid="uid://c5dhuotc1fb36" path="res://tie-mesh.tscn" id="2_2c11c"]
+[ext_resource type="AudioStream" uid="uid://d2qtpgg6mojhk" path="res://sounds/enemies/tieEngine.wav" id="3_nouwa"]
+[ext_resource type="AudioStream" uid="uid://dgab8orsor8iw" path="res://sounds/enemies/hit.wav" id="4_s545i"]
+[ext_resource type="AudioStream" uid="uid://c4slnejjyb8ct" path="res://sounds/enemies/tieBlaster.wav" id="5_qtttk"]
+[ext_resource type="Texture2D" uid="uid://dpgjp5bpkwv10" path="res://smoke.jpg" id="6_ryadb"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2c11c"]
+size = Vector3(1.888, 1.888, 1.883)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mgsa3"]
+transparency = 1
+blend_mode = 1
+depth_draw_mode = 2
+shading_mode = 0
+disable_fog = true
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+albedo_color = Color(0.40832946, 0.40832946, 0.40832946, 1)
+albedo_texture = ExtResource("6_ryadb")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+particles_anim_loop = false
+
+[sub_resource type="Gradient" id="Gradient_q5f0j"]
+offsets = PackedFloat32Array(0, 0.83870965)
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_ryadb"]
+gradient = SubResource("Gradient_q5f0j")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_g06ve"]
+emission_shape = 1
+emission_sphere_radius = 0.3
+angle_min = -360.0
+angle_max = 360.00003
+direction = Vector3(0, 0, 0)
+spread = 0.0
+gravity = Vector3(0, 0, 0)
+scale_max = 2.0
+color_ramp = SubResource("GradientTexture1D_ryadb")
+anim_speed_min = 1.0
+anim_speed_max = 2.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_3igqr"]
+
+[node name="Node3D" type="Node3D"]
+
+[node name="CharacterBody3D" type="CharacterBody3D" parent="." groups=["Enemies"]]
+script = ExtResource("1_2c11c")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CharacterBody3D"]
+transform = Transform3D(1.33, 0, 0, 0, 1.33, 0, 0, 0, 1.33, -0.0026855469, 0.14154053, 0.024597168)
+shape = SubResource("BoxShape3D_2c11c")
+
+[node name="Sketchfab_Scene" parent="CharacterBody3D" instance=ExtResource("2_2c11c")]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0, -0.7493621, 0)
+
+[node name="Node3D" type="Node3D" parent="CharacterBody3D/Sketchfab_Scene"]
+transform = Transform3D(1, 0, 0, 0, 0.9999619, 0.008726535, 0, -0.008726535, 0.9999619, 0.6254816, 6.156834, 2.4636488)
+
+[node name="Node3D2" type="Node3D" parent="CharacterBody3D/Sketchfab_Scene"]
+transform = Transform3D(1, 0, 0, 0, 0.9999619, 0.008726535, 0, -0.008726535, 0.9999619, -0.6427181, 6.156834, 2.4636488)
+
+[node name="AudioStreamPlayer3D" type="AudioStreamPlayer3D" parent="CharacterBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18161869, 0)
+stream = ExtResource("3_nouwa")
+unit_size = 15.0
+autoplay = true
+max_distance = 4096.0
+emission_angle_enabled = true
+emission_angle_filter_attenuation_db = -15.8
+
+[node name="hit-sound" type="AudioStreamPlayer3D" parent="CharacterBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18161869, 0)
+stream = ExtResource("4_s545i")
+volume_db = 1.0
+unit_size = 100.0
+pitch_scale = 1.67
+emission_angle_filter_attenuation_db = -4.5
+attenuation_filter_db = -6.6
+
+[node name="blasters" type="AudioStreamPlayer3D" parent="CharacterBody3D"]
+stream = ExtResource("5_qtttk")
+volume_db = 1.429
+unit_size = 50.0
+max_distance = 731.43
+attenuation_filter_cutoff_hz = 20500.0
+attenuation_filter_db = -22.1
+
+[node name="GPUParticles3D" type="GPUParticles3D" parent="CharacterBody3D"]
+material_override = SubResource("StandardMaterial3D_mgsa3")
+extra_cull_margin = 100.0
+emitting = false
+amount = 500
+lifetime = 5.84
+fixed_fps = 60
+process_material = SubResource("ParticleProcessMaterial_g06ve")
+draw_pass_1 = SubResource("QuadMesh_3igqr")

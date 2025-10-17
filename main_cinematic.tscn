@@ -1,0 +1,729 @@
+[gd_scene load_steps=30 format=3 uid="uid://msagahep642d"]
+
+[ext_resource type="Texture2D" uid="uid://ylvcn2jabc8v" path="res://hdr.hdr" id="1_f7srb"]
+[ext_resource type="PackedScene" uid="uid://bnlfv0g05ghxm" path="res://model.tscn" id="3_xr8x2"]
+[ext_resource type="Texture2D" uid="uid://d2larkulefa4s" path="res://360_F_298931632_gPYBVOcFgRgzjBpxcTloaizZBXbV5Tnc.jpg" id="4_e7a4u"]
+[ext_resource type="Texture2D" uid="uid://b28ysrypfvit2" path="res://flare.png" id="5_m5g6y"]
+[ext_resource type="AudioStream" uid="uid://cd635ktantv2r" path="res://sounds/player/engine.wav" id="6_0j1pk"]
+[ext_resource type="PackedScene" uid="uid://c0c8hnttefntx" path="res://flame.tscn" id="6_fnw3o"]
+[ext_resource type="PackedScene" uid="uid://5yjcyggdulnm" path="res://star_destroyer.tscn" id="8_8fmym"]
+[ext_resource type="PackedScene" uid="uid://du7h8n1yrcpak" path="res://tie.glb" id="9_5mupr"]
+[ext_resource type="PackedScene" uid="uid://sx1bf0ycrmhd" path="res://asteroids.tscn" id="9_rmpav"]
+[ext_resource type="PackedScene" uid="uid://bbkblmq61n461" path="res://explosion.tscn" id="11_06e4h"]
+
+[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_lquwl"]
+panorama = ExtResource("1_f7srb")
+energy_multiplier = 7.09
+
+[sub_resource type="Sky" id="Sky_7mycd"]
+sky_material = SubResource("PanoramaSkyMaterial_lquwl")
+process_mode = 2
+radiance_size = 4
+
+[sub_resource type="Environment" id="Environment_272bh"]
+background_mode = 2
+sky = SubResource("Sky_7mycd")
+tonemap_mode = 3
+tonemap_white = 6.02
+ssao_enabled = true
+ssao_radius = 0.22
+ssao_intensity = 4.04
+ssil_radius = 50.0
+ssil_intensity = 1000.0
+sdfgi_use_occlusion = true
+sdfgi_min_cell_size = 16.0
+glow_enabled = true
+glow_levels/1 = 0.33
+glow_levels/6 = 6.33
+glow_normalized = true
+glow_blend_mode = 1
+glow_hdr_threshold = 0.0
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.06
+volumetric_fog_anisotropy = 0.69
+volumetric_fog_length = 10.0
+
+[sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_efxa6"]
+dof_blur_far_distance = 3599.0
+dof_blur_near_enabled = true
+dof_blur_near_distance = 157.15
+dof_blur_near_transition = 1000.0
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_7mycd"]
+
+[sub_resource type="Gradient" id="Gradient_vivmo"]
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_2cqfq"]
+gradient = SubResource("Gradient_vivmo")
+use_hdr = true
+
+[sub_resource type="Curve" id="Curve_1bvp3"]
+_data = [Vector2(0, 0.056179762), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_lquwl"]
+curve = SubResource("Curve_1bvp3")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_7mycd"]
+lifetime_randomness = 1.0
+emission_shape = 1
+emission_sphere_radius = 35.56
+direction = Vector3(0, 0, 0)
+spread = 0.0
+initial_velocity_min = 1.0
+initial_velocity_max = 2.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.099999994
+scale_max = 0.39999998
+scale_curve = SubResource("CurveTexture_lquwl")
+color_ramp = SubResource("GradientTexture1D_2cqfq")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1bvp3"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+disable_ambient_light = true
+disable_fog = true
+disable_specular_occlusion = true
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+albedo_color = Color(1.365921, 1.365921, 1.365921, 1)
+albedo_texture = ExtResource("4_e7a4u")
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="QuadMesh_272bh"]
+material = SubResource("StandardMaterial3D_1bvp3")
+size = Vector2(0.15, 0.1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_7mycd"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_272bh"]
+transparency = 2
+alpha_scissor_threshold = 1.0
+alpha_antialiasing_mode = 0
+blend_mode = 1
+cull_mode = 2
+shading_mode = 0
+diffuse_mode = 1
+disable_ambient_light = true
+disable_fog = true
+disable_specular_occlusion = true
+vertex_color_is_srgb = true
+albedo_color = Color(1.2335052, 0.6315603, 0, 1)
+albedo_texture = ExtResource("5_m5g6y")
+
+[sub_resource type="GDScript" id="GDScript_7mycd"]
+script/source = "extends Compositor
+class_name MotionBlurCompositor
+
+@export_group(\"Motion Blur\")
+# diminishing returns over 16
+@export_range(4, 64) var samples: int = 16 :
+	set(value):
+		for effect in compositor_effects:
+			effect.set(\"samples\", value)
+		samples = value
+# you really don't want this over 0.5, but you can if you want to try
+@export_range(0, 0.5, 0.001, \"or_greater\") var intensity: float = 1 :
+	set(value):
+		for effect in compositor_effects:
+			effect.set(\"intensity\", value)
+		intensity = value
+@export_range(0, 1) var center_fade: float = 0.0 :
+	set(value):
+		for effect in compositor_effects:
+			effect.set(\"center_fade\", value)
+		center_fade = value
+
+## wether this motion blur stays the same intensity below
+## target_constant_framerate
+@export var framerate_independent : bool = true :
+	set(value):
+		for effect in compositor_effects:
+			effect.set(\"framerate_independent\", value)
+		framerate_independent = value
+
+## Description: Removes clamping on motion blur scale to allow framerate independent motion
+## blur to scale longer than realistically possible when render framerate is higher
+## than target framerate.[br][br]
+## [color=yellow]Warning:[/color] Turning this on would allow over-blurring of pixels, which 
+## produces inaccurate results, and would likely cause nausea in players over
+## long exposure durations, use with caution and out of artistic intent
+@export var uncapped_independence : bool = false :
+	set(value):
+		for effect in compositor_effects:
+			effect.set(\"uncapped_independence\", value)
+		uncapped_independence = value
+
+## if framerate_independent is enabled, the blur would simulate 
+## sutter speeds at that framerate, and up.
+@export var target_constant_framerate : float = 30 :
+	set(value):
+		for effect in compositor_effects:
+			effect.set(\"target_constant_framerate\", value)
+		target_constant_framerate = value
+"
+
+[sub_resource type="Compositor" id="Compositor_7mycd"]
+script = SubResource("GDScript_7mycd")
+metadata/_custom_type_script = "uid://miqeye1gjimr"
+
+[sub_resource type="Animation" id="Animation_dd8id"]
+resource_name = "INTRO"
+length = 25.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sketchfab_Scene:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.4, 0.83, 25),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, -10000), Vector3(0, 0, -201), Vector3(0, 0, 70)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("TIES:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.4, 1.3666667, 24.666666),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(85, 43, -10000), Vector3(85, 43, -201), Vector3(85, 43, 190)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("TIES2:position")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(1.0333333, 1.7233334, 24.696667),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(-46, 50, -10000), Vector3(-46, 50, -250), Vector3(-46, 50, 456)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("TIES3:position")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(1.4333333, 2.1333332, 24.816666),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(-79, 15, -10000), Vector3(-79, 15, -170), Vector3(-79, 15, 1)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("TIES4:position")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0.44, 0.89, 24.796665),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(57, -16, -10000), Vector3(57, -16, -250), Vector3(57, -16, -65)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("AnimationPlayer/Camera3D:current")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("AnimationPlayer/Camera3D2:current")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 3.516667),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("AnimationPlayer/Camera3D3:current")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 7.633333),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("camera_node:current")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(9.62),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("camera_node:position")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(9.26, 12.69),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(121, 0, 496), Vector3(121, 0, 506)]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("WorldEnvironment:camera_attributes:dof_blur_near_enabled")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0.96, 9.63),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Player/CollisionShape3D/model_node:position")
+tracks/11/interp = 2
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(9.65, 11.26, 16.55),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(-106.51191, 5.73526, -245.79689), Vector3(-92.58343, -4.915938, -216.30128), Vector3(-98.31871, -0.8193229, -138.46562)]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Player/CollisionShape3D/model_node:rotation")
+tracks/12/interp = 2
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(9.66, 10.7300005, 11.4, 13.31, 14.42),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, -0.996583), Vector3(0, 0, -0.19896753), Vector3(0, 0, 0.08901179), Vector3(0, 0, -0.12042772), Vector3(0, 0, 0.08901179)]
+}
+
+[sub_resource type="Animation" id="Animation_5mupr"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sketchfab_Scene:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, -10000)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("TIES:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(85, 43, -10000)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("TIES2:position")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(-46, 50, -10000)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("TIES3:position")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(-79, 15, -10000)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("TIES4:position")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(57, -16, -10000)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("AnimationPlayer/Camera3D:current")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("AnimationPlayer/Camera3D2:current")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("AnimationPlayer/Camera3D3:current")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("camera_node:current")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("camera_node:position")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(121, 0, 496)]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("WorldEnvironment:camera_attributes:dof_blur_near_enabled")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Player/CollisionShape3D/model_node:position")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(-106.51191, 5.73526, -245.79689)]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Player/CollisionShape3D/model_node:rotation")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, -6.3948846e-14, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_5mupr"]
+_data = {
+&"INTRO": SubResource("Animation_dd8id"),
+&"RESET": SubResource("Animation_5mupr")
+}
+
+[node name="main" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_272bh")
+camera_attributes = SubResource("CameraAttributesPractical_efxa6")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.14962916, -0.063396625, 0.9867077, 0.40902784, 0.90457785, 0.12014665, -0.90017074, 0.42156833, -0.10942025, 0, 14.236225, -1.104326)
+light_intensity_lux = 40000.0
+light_temperature = 10066.0
+light_color = Color(0.7882353, 1, 1, 1)
+light_energy = 3.943
+light_volumetric_fog_energy = 1.4
+shadow_enabled = true
+directional_shadow_split_1 = 0.04
+directional_shadow_split_2 = 0.11
+directional_shadow_split_3 = 0.33
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 299.0
+
+[node name="Player" type="CharacterBody3D" parent="." groups=["player"]]
+transform = Transform3D(-0.021, 0, -1.8358783e-09, 0, 0.021, 0, 1.8358783e-09, 0, -0.021, 0.52581024, 0, 198.97876)
+collision_mask = 3
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+transform = Transform3D(58.12, 0, -7.867129e-11, 0, 58.12, 0, 7.867129e-11, 0, 58.12, 0, 0, 0)
+shape = SubResource("CapsuleShape3D_7mycd")
+
+[node name="camera_target" type="Node3D" parent="Player/CollisionShape3D"]
+transform = Transform3D(-0.81932276, 0, 7.16275e-08, 0, 0.81932276, 0, -7.16275e-08, 0, -0.81932276, -1.4901161e-07, 1.2, -3.3613586)
+
+[node name="model_node" type="Node3D" parent="Player/CollisionShape3D"]
+transform = Transform3D(1, 0, -6.3948846e-14, 0, 1, 0, 6.3948846e-14, 0, 1, -106.51191, 5.73526, -245.79689)
+
+[node name="Gun1" type="Node3D" parent="Player/CollisionShape3D/model_node"]
+transform = Transform3D(0.0002924982, 0, -1.2143064e-17, 0, 0.0002924982, 0, 1.2143064e-17, 0, 0.0002924982, -1.5109131, 0.5196534, 1.9318211)
+
+[node name="Gun2" type="Node3D" parent="Player/CollisionShape3D/model_node"]
+transform = Transform3D(0.0002924982, 0, -1.2143064e-17, 0, 0.0002924982, 0, 1.2143064e-17, 0, 0.0002924982, 1.5032581, 0.52243686, 1.931283)
+
+[node name="Gun3" type="Node3D" parent="Player/CollisionShape3D/model_node"]
+transform = Transform3D(0.0002924982, 0, -1.2143064e-17, 0, 0.0002924982, 0, 1.2143064e-17, 0, 0.0002924982, -1.5101343, -0.5566543, 1.9312829)
+
+[node name="Gun4" type="Node3D" parent="Player/CollisionShape3D/model_node"]
+transform = Transform3D(0.0002924982, 0, -1.2143064e-17, 0, 0.0002924982, 0, 1.2143064e-17, 0, 0.0002924982, 1.5027487, -0.55323327, 1.931283)
+
+[node name="untitled" parent="Player/CollisionShape3D/model_node" instance=ExtResource("3_xr8x2")]
+transform = Transform3D(0.017, 0, 0, 0, 0.017, 0, 0, 0, 0.017, 0, 0, 0)
+script = null
+
+[node name="GPUParticles3D" type="GPUParticles3D" parent="Player/CollisionShape3D/model_node"]
+transform = Transform3D(1, 0, -3.5527137e-14, 0, 1, 0, 3.5527137e-14, 0, 1, -2.6662397e-06, 0.04306935, 30.498224)
+amount = 400
+lifetime = 21.200000000000003
+fixed_fps = 60
+transform_align = 3
+trail_lifetime = 2.84
+process_material = SubResource("ParticleProcessMaterial_7mycd")
+draw_pass_1 = SubResource("QuadMesh_272bh")
+
+[node name="gunLight" type="OmniLight3D" parent="Player/CollisionShape3D/model_node"]
+transform = Transform3D(-0.8184453, -0.037909657, -1.4317826e-07, 0.037909657, -0.8184453, 3.3141667e-09, -1.4317826e-07, -3.3141678e-09, 0.8193229, -2.8624237e-07, 0, 3.2742302)
+light_intensity_lumens = 0.0
+light_color = Color(1.0964829, 0.48013297, 0.35600698, 1)
+omni_range = 40.393513
+
+[node name="gunFlare" type="MeshInstance3D" parent="Player/CollisionShape3D/model_node/gunLight"]
+transform = Transform3D(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+mesh = SubResource("QuadMesh_7mycd")
+surface_material_override/0 = SubResource("StandardMaterial3D_272bh")
+
+[node name="OmniLight3D" type="OmniLight3D" parent="Player/CollisionShape3D/model_node"]
+transform = Transform3D(-0.8184454, -0.03790966, -1.4317833e-07, 0.03790966, -0.8184454, 3.314169e-09, -1.4317834e-07, -3.31417e-09, 0.8193229, 1.0191414e-07, -0.05882777, -1.1657614)
+visible = false
+light_intensity_lumens = 86849.05
+light_color = Color(0.827451, 0.49803922, 0.69411767, 1)
+
+[node name="flames" type="Node3D" parent="Player/CollisionShape3D/model_node"]
+transform = Transform3D(1, 0, -7.1054274e-15, 0, 1, 0, 1.4210855e-14, 0, 0.775, 2.0230999e-08, 0, -0.23141924)
+
+[node name="MeshInstance3D" parent="Player/CollisionShape3D/model_node/flames" instance=ExtResource("6_fnw3o")]
+transform = Transform3D(-0.17187355, 3.041542e-08, -0.007961029, 0.007961029, 6.816855e-09, -0.17187355, -3.006744e-08, -0.1720578, -8.216861e-09, -0.36023346, 0.28006813, -1.1751797)
+skeleton = NodePath("../../gunLight")
+
+[node name="MeshInstance3D2" parent="Player/CollisionShape3D/model_node/flames" instance=ExtResource("6_fnw3o")]
+transform = Transform3D(-0.17187355, 3.041542e-08, -0.007961029, 0.007961029, 6.816855e-09, -0.17187355, -3.006744e-08, -0.1720578, -8.216861e-09, 0.36808497, 0.28006813, -1.1751797)
+skeleton = NodePath("../../gunLight")
+
+[node name="MeshInstance3D3" parent="Player/CollisionShape3D/model_node/flames" instance=ExtResource("6_fnw3o")]
+transform = Transform3D(-0.17187355, 3.041542e-08, -0.007961029, 0.007961029, 6.816855e-09, -0.17187355, -3.006744e-08, -0.1720578, -8.216861e-09, -0.36023346, -0.31972364, -1.1751797)
+skeleton = NodePath("../../gunLight")
+
+[node name="MeshInstance3D4" parent="Player/CollisionShape3D/model_node/flames" instance=ExtResource("6_fnw3o")]
+transform = Transform3D(-0.17187355, 3.041542e-08, -0.007961029, 0.007961029, 6.816855e-09, -0.17187355, -3.006744e-08, -0.1720578, -8.216861e-09, 0.36808497, -0.3197237, -1.1751797)
+skeleton = NodePath("../../gunLight")
+
+[node name="AudioStreamPlayer3D" type="AudioStreamPlayer3D" parent="Player/CollisionShape3D/model_node"]
+stream = ExtResource("6_0j1pk")
+max_db = 6.0
+autoplay = true
+
+[node name="camera_node" type="Camera3D" parent="."]
+transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, 121, 0, 496)
+compositor = SubResource("Compositor_7mycd")
+current = true
+fov = 70.0
+
+[node name="DESTROYER" type="StaticBody3D" parent="."]
+transform = Transform3D(-40, 0, -3.4969112e-06, 0, 40, 0, 3.4969112e-06, 0, -40, 0, 0, -500)
+
+[node name="Sketchfab_Scene" parent="." instance=ExtResource("8_8fmym")]
+transform = Transform3D(-21, 0, -1.8358783e-06, 0, 21, 0, 1.8358783e-06, 0, -21, 0, 0, -10000)
+script = null
+
+[node name="asteroids" parent="." instance=ExtResource("9_rmpav")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 106.43387, 0, 198.93575)
+asteroids = null
+asteroid_count = null
+spawn_radius = null
+rotation_speed_min = null
+rotation_speed_max = null
+
+[node name="explosion" parent="." instance=ExtResource("11_06e4h")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 535, 0, 186)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_5mupr")
+}
+autoplay = "INTRO"
+
+[node name="Camera3D" type="Camera3D" parent="AnimationPlayer"]
+transform = Transform3D(0.7071068, 0, 0.7071068, 0, 1, 0, -0.7071068, 0, 0.7071068, 283, 54, 111)
+current = true
+fov = 50.0
+
+[node name="Camera3D2" type="Camera3D" parent="AnimationPlayer"]
+transform = Transform3D(-0.8433914, 0, -0.53729963, 0, 1, 0, 0.53729963, 0, -0.8433914, -131.645, 9.5, -443.19)
+fov = 50.0
+
+[node name="Camera3D3" type="Camera3D" parent="AnimationPlayer"]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 273, -161.07)
+fov = 50.0
+
+[node name="TIES" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 85, 43, -10000)
+
+[node name="TIE" parent="TIES" instance=ExtResource("9_5mupr")]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0, 0, 0)
+
+[node name="TIE2" parent="TIES" instance=ExtResource("9_5mupr")]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 2, 0, -1)
+
+[node name="TIE3" parent="TIES" instance=ExtResource("9_5mupr")]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, -2, 0, -1)
+
+[node name="TIE4" parent="TIES" instance=ExtResource("9_5mupr")]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, -4, 0, -3)
+
+[node name="TIE5" parent="TIES" instance=ExtResource("9_5mupr")]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 4, 0, -3)
+
+[node name="TIES2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46, 50, -10000)
+
+[node name="TIE" parent="TIES2" instance=ExtResource("9_5mupr")]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0, 0, 0)
+
+[node name="TIE2" parent="TIES2" instance=ExtResource("9_5mupr")]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 2, 0, -1)
+
+[node name="TIE3" parent="TIES2" instance=ExtResource("9_5mupr")]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, -2, 0, -1)
+
+[node name="TIE4" parent="TIES2" instance=ExtResource("9_5mupr")]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, -4, 0, -3)
+
+[node name="TIE5" parent="TIES2" instance=ExtResource("9_5mupr")]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 4, 0, -3)
+
+[node name="TIES3" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -79, 15, -10000)
+
+[node name="TIE" parent="TIES3" instance=ExtResource("9_5mupr")]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0, 0, 0)
+
+[node name="TIE2" parent="TIES3" instance=ExtResource("9_5mupr")]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 2, 0, -1)
+
+[node name="TIE3" parent="TIES3" instance=ExtResource("9_5mupr")]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, -2, 0, -1)
+
+[node name="TIE4" parent="TIES3" instance=ExtResource("9_5mupr")]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, -4, 0, -3)
+
+[node name="TIE5" parent="TIES3" instance=ExtResource("9_5mupr")]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 4, 0, -3)
+
+[node name="TIES4" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57, -16, -10000)
+
+[node name="TIE" parent="TIES4" instance=ExtResource("9_5mupr")]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0, 0, 0)
+
+[node name="TIE2" parent="TIES4" instance=ExtResource("9_5mupr")]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 2, 0, -1)
+
+[node name="TIE3" parent="TIES4" instance=ExtResource("9_5mupr")]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, -2, 0, -1)
+
+[node name="TIE4" parent="TIES4" instance=ExtResource("9_5mupr")]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, -4, 0, -3)
+
+[node name="TIE5" parent="TIES4" instance=ExtResource("9_5mupr")]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 4, 0, -3)
+
+[node name="TIES5" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -72, 40, -10000)
+
+[node name="TIE" parent="TIES5" instance=ExtResource("9_5mupr")]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0, 0, 0)
+
+[node name="TIE2" parent="TIES5" instance=ExtResource("9_5mupr")]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 2, 0, -1)
+
+[node name="TIE3" parent="TIES5" instance=ExtResource("9_5mupr")]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, -2, 0, -1)
+
+[node name="TIE4" parent="TIES5" instance=ExtResource("9_5mupr")]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, -4, 0, -3)
+
+[node name="TIE5" parent="TIES5" instance=ExtResource("9_5mupr")]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 4, 0, -3)

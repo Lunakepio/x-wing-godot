@@ -1,0 +1,216 @@
+[gd_scene load_steps=21 format=3 uid="uid://dqwmheycr4vue"]
+
+[ext_resource type="Script" uid="uid://b8e7r1vlope1w" path="res://missle.gd" id="1_p1aio"]
+[ext_resource type="Texture2D" uid="uid://cwdm7u8ckygcm" path="res://noise04-312x315-2c5fc18dd925408af996369a0ac032bbe63a25f1.jpg" id="2_12hya"]
+[ext_resource type="ArrayMesh" uid="uid://j3oq4kvnar1k" path="res://Missile-head.obj" id="3_uf8uv"]
+[ext_resource type="Texture2D" uid="uid://dpgjp5bpkwv10" path="res://smoke.jpg" id="4_ja2gu"]
+[ext_resource type="AudioStream" uid="uid://bqqeg4r3w2a0x" path="res://missile.mp3" id="5_p1aio"]
+
+[sub_resource type="Shader" id="Shader_fw8sd"]
+code = "// NOTE: Shader automatically converted from Godot Engine 4.5.stable's StandardMaterial3D.
+
+shader_type spatial;
+render_mode unshaded, fog_disabled, ambient_light_disabled, blend_mix, depth_draw_opaque, cull_disabled, diffuse_burley, specular_schlick_ggx;
+
+uniform vec4 albedo : source_color;
+uniform vec3 secondColor: source_color;
+uniform sampler2D texture_albedo : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D noise_texture : source_color, filter_linear_mipmap, repeat_enable;
+
+uniform ivec2 albedo_texture_size;
+
+
+uniform vec3 uv1_scale;
+uniform vec3 uv1_offset;
+uniform vec3 uv2_scale;
+uniform vec3 uv2_offset;
+uniform float fade = 1.;
+
+uniform float fresnelPower = 3.;
+
+
+void vertex() {
+	UV = UV * uv1_scale.xy + uv1_offset.xy;
+}
+
+void fragment() {
+	vec2 base_uv = UV;
+	vec2 noiseUV = vec2(UV.x, UV.y - TIME * 2.);
+	float noise = texture(noise_texture, noiseUV).r;
+	float fresnel = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), fresnelPower);
+	vec3 finalColor = mix(albedo.rgb, secondColor.rgb, 0.5);
+	ALBEDO = (finalColor) + finalColor * 10. * fresnel;
+	ALPHA = clamp(0.3 + noise -UV.y * fade + noise, 0., 1.);
+	ALPHA = clamp((ALPHA - fresnel * 2.), 0., 1.);
+
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_e4eho"]
+render_priority = 0
+shader = SubResource("Shader_fw8sd")
+shader_parameter/albedo = Color(4.6165767, 2.5675254, 0, 1)
+shader_parameter/secondColor = Color(5.1329317, 0, 0, 1)
+shader_parameter/noise_texture = ExtResource("2_12hya")
+shader_parameter/albedo_texture_size = Vector2i(0, 0)
+shader_parameter/uv1_scale = Vector3(1, 1, 1)
+shader_parameter/uv1_offset = Vector3(0, 0, 0)
+shader_parameter/uv2_scale = Vector3(1, 1, 1)
+shader_parameter/uv2_offset = Vector3(0, 0, 0)
+shader_parameter/fade = 0.45
+shader_parameter/fresnelPower = 3.32
+
+[sub_resource type="Shader" id="Shader_e4eho"]
+code = "// NOTE: Shader automatically converted from Godot Engine 4.5.stable's StandardMaterial3D.
+
+shader_type spatial;
+render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx, unshaded;
+
+uniform vec4 albedo : source_color;
+uniform sampler2D texture_albedo : source_color, filter_linear_mipmap, repeat_enable;
+uniform ivec2 albedo_texture_size;
+uniform float point_size : hint_range(0.1, 128.0, 0.1);
+
+
+uniform vec3 uv1_scale;
+uniform vec3 uv1_offset;
+uniform vec3 uv2_scale;
+uniform vec3 uv2_offset;
+
+uniform float fresnelPower = 3.;
+
+void vertex() {
+	UV = UV * uv1_scale.xy + uv1_offset.xy;
+	VERTEX += NORMAL * (0.1 * sin(TIME * 99.));
+}
+
+void fragment() {
+	vec2 base_uv = UV;
+
+	vec4 albedo_tex = texture(texture_albedo, base_uv);
+	ALBEDO = albedo.rgb * albedo_tex.rgb + sin(TIME * 99.);
+	float fresnel = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), fresnelPower);
+	ALPHA = 1. - fresnel;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_r6mvv"]
+render_priority = 0
+shader = SubResource("Shader_e4eho")
+shader_parameter/albedo = Color(17.00142, 13.641172, 11.231939, 1)
+shader_parameter/albedo_texture_size = Vector2i(0, 0)
+shader_parameter/point_size = 1.0
+shader_parameter/uv1_scale = Vector3(1, 1, 1)
+shader_parameter/uv1_offset = Vector3(0, 0, 0)
+shader_parameter/uv2_scale = Vector3(1, 1, 1)
+shader_parameter/uv2_offset = Vector3(0, 0, 0)
+shader_parameter/fresnelPower = 0.125
+
+[sub_resource type="SphereMesh" id="SphereMesh_e4eho"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fw8sd"]
+shading_mode = 0
+albedo_color = Color(3.1229057, 2.118828, 1.3628166, 1)
+
+[sub_resource type="Curve" id="Curve_fw8sd"]
+_data = [Vector2(0, 0.17977536), 0.0, 0.0, 0, 0, Vector2(0.94000006, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_e4eho"]
+curve = SubResource("Curve_fw8sd")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_e4eho"]
+emission_shape = 1
+emission_sphere_radius = 27.06
+direction = Vector3(0, 0, -1)
+spread = 75.0
+initial_velocity_max = 319.44
+gravity = Vector3(0, 0, 0)
+linear_accel_min = -71.8
+linear_accel_max = -2.2351742e-06
+scale_min = 0.099999994
+scale_max = 0.79999995
+scale_curve = SubResource("CurveTexture_e4eho")
+
+[sub_resource type="SphereMesh" id="SphereMesh_r6mvv"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_r6mvv"]
+transparency = 1
+blend_mode = 1
+depth_draw_mode = 2
+shading_mode = 0
+disable_fog = true
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+albedo_color = Color(0.40832946, 0.40832946, 0.40832946, 1)
+albedo_texture = ExtResource("4_ja2gu")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+particles_anim_loop = false
+
+[sub_resource type="Gradient" id="Gradient_nmjwn"]
+offsets = PackedFloat32Array(0, 0.83870965)
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_73pli"]
+gradient = SubResource("Gradient_nmjwn")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_fntnl"]
+emission_shape = 1
+emission_sphere_radius = 0.3
+angle_min = -360.0
+angle_max = 360.00003
+direction = Vector3(0, 0, 0)
+spread = 0.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.39999998
+color_ramp = SubResource("GradientTexture1D_73pli")
+anim_speed_min = 1.0
+anim_speed_max = 2.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_7h7fh"]
+
+[node name="Node3D" type="Node3D"]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 0)
+script = ExtResource("1_p1aio")
+
+[node name="MissileHead" type="MeshInstance3D" parent="."]
+transform = Transform3D(33.215, 0, 0, 0, 33.215, 0, 0, 0, 93, 0, 0, 0)
+material_override = SubResource("ShaderMaterial_e4eho")
+cast_shadow = 0
+mesh = ExtResource("3_uf8uv")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MissileHead"]
+transform = Transform3D(0.488, 0, 7.1054274e-15, 0, 0.488, 0, -1.7763568e-15, 0, 0.48799995, -3.7778687e-08, 0, 0.51385397)
+material_override = SubResource("ShaderMaterial_r6mvv")
+mesh = SubResource("SphereMesh_e4eho")
+
+[node name="sparks" type="GPUParticles3D" parent="."]
+material_override = SubResource("StandardMaterial3D_fw8sd")
+amount = 248
+lifetime = 0.55
+fixed_fps = 144
+process_material = SubResource("ParticleProcessMaterial_e4eho")
+draw_pass_1 = SubResource("SphereMesh_r6mvv")
+
+[node name="smoke" type="GPUParticles3D" parent="."]
+material_override = SubResource("StandardMaterial3D_r6mvv")
+extra_cull_margin = 100.0
+amount = 500
+lifetime = 8.85
+fixed_fps = 60
+process_material = SubResource("ParticleProcessMaterial_fntnl")
+draw_pass_1 = SubResource("QuadMesh_7h7fh")
+
+[node name="missile" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18161869, 0)
+stream = ExtResource("5_p1aio")
+volume_db = 1.0
+unit_size = 100.0
+pitch_scale = 1.77
+autoplay = true
+emission_angle_filter_attenuation_db = -4.5
+attenuation_filter_cutoff_hz = 20500.0
+attenuation_filter_db = -2.6

@@ -1,0 +1,38 @@
+[gd_scene load_steps=2 format=3 uid="uid://b4gbtvwwxrknn"]
+
+[ext_resource type="Script" uid="uid://tccnl7y333q8" path="res://crosshair.gd" id="1_rtxwy"]
+
+[node name="Control" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -832.0
+offset_bottom = 8.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_rtxwy")
+
+[node name="Node2D" type="Node2D" parent="."]
+position = Vector2(544, 544)
+scale = Vector2(1.605, 1.605)
+
+[node name="Arm-top" type="Polygon2D" parent="Node2D"]
+visible = false
+scale = Vector2(0.3, 1)
+polygon = PackedVector2Array(0, 0, 64, -192, 0, -256, -64, -192)
+
+[node name="Arm-bottom" type="Polygon2D" parent="Node2D"]
+rotation = -3.1415925
+scale = Vector2(0.15, 1)
+polygon = PackedVector2Array(0, 0, 64, -192, 0, -256, -64, -192)
+
+[node name="Arm-left" type="Polygon2D" parent="Node2D"]
+rotation = -1.5707964
+scale = Vector2(0.15, 1)
+polygon = PackedVector2Array(0, 0, 64, -192, 0, -256, -64, -192)
+
+[node name="Arm-right" type="Polygon2D" parent="Node2D"]
+rotation = 1.5707964
+scale = Vector2(0.15, 1)
+polygon = PackedVector2Array(0, 0, 64, -192, 0, -256, -64, -192)

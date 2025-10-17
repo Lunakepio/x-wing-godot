@@ -1,0 +1,42 @@
+[gd_scene load_steps=4 format=3 uid="uid://bnxyd67vj848r"]
+
+[ext_resource type="PackedScene" uid="uid://bwfqrsfaegwnr" path="res://terrain/star_wars_at-st_rigged.glb" id="1_70jsp"]
+[ext_resource type="Script" uid="uid://btw62ikma6qk3" path="res://sketchfab_scene.gd" id="2_dcy7i"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_70jsp"]
+size = Vector3(1.705, 3.16, 2.525)
+
+[node name="Sketchfab_Scene" instance=ExtResource("1_70jsp")]
+script = ExtResource("2_dcy7i")
+
+[node name="Skeleton3D" parent="Sketchfab_model/07f2cd48fc2742c8a526f279685f44e3_fbx/Object_2/RootNode/ATST Armature/Object_5" index="0"]
+bones/1/position = Vector3(-0.02675838, -0.88454866, -0.94054806)
+bones/1/rotation = Quaternion(0.0010099617, 0.020584298, 0.9995448, -0.022034578)
+bones/2/position = Vector3(5.5576675e-07, 0.0059391153, 0.48966855)
+bones/2/rotation = Quaternion(0.01749058, 0.7583389, 0.6514868, 0.013459112)
+bones/12/rotation = Quaternion(0.033789136, -0.018749025, -0.6516128, 0.75756687)
+bones/13/rotation = Quaternion(-0.03472543, 0.045622155, 0.7098355, 0.7020302)
+bones/14/rotation = Quaternion(-0.11714609, -0.09692515, 0.63261664, 0.7593935)
+bones/15/rotation = Quaternion(-0.66189086, 0.010760873, 0.012493725, 0.7494189)
+bones/16/rotation = Quaternion(-0.43876314, 0.0014150066, 0.003218177, 0.8985958)
+bones/17/rotation = Quaternion(-0.17938752, 0.01179296, 0.0025867666, 0.9837044)
+bones/21/rotation = Quaternion(0.09001335, 0.03922641, 0.6519416, 0.751885)
+bones/22/rotation = Quaternion(-0.07411011, -0.115956895, -0.7013483, 0.6994086)
+bones/23/rotation = Quaternion(-0.09105571, 0.017725777, -0.63812685, 0.76432246)
+bones/24/rotation = Quaternion(-0.8123448, -0.020674279, -0.023021653, 0.5823561)
+bones/25/rotation = Quaternion(-0.5373988, -0.0027320234, -0.0064160563, 0.84329945)
+bones/26/rotation = Quaternion(0.1900205, -0.011796462, 0.049969167, 0.9804367)
+bones/28/position = Vector3(0.749351, 0.090359926, -3.6800983)
+bones/30/position = Vector3(-0.749351, -0.5932598, -2.9739163)
+
+[node name="RigidBody3D" type="RigidBody3D" parent="." index="2"]
+transform = Transform3D(1, 0, 0, 0, -1.192093e-07, 1, 0, -1, -1.192093e-07, 0, 0, 0)
+collision_layer = 255
+collision_mask = 0
+gravity_scale = 0.0
+can_sleep = false
+continuous_cd = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RigidBody3D" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.47069502, -5.6111226e-08)
+shape = SubResource("BoxShape3D_70jsp")

@@ -1,0 +1,176 @@
+[gd_scene load_steps=11 format=3 uid="uid://c0c8hnttefntx"]
+
+[ext_resource type="Texture2D" uid="uid://dj1siogo5jp4k" path="res://noise.png" id="1_dg5d3"]
+[ext_resource type="Shader" uid="uid://b7td537b4emg4" path="res://flame-2.gdshader" id="2_a44u2"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_a44u2"]
+top_radius = 0.3
+height = 2.9
+cap_top = false
+
+[sub_resource type="Shader" id="Shader_kddwg"]
+code = "// NOTE: Shader automatically converted from Godot Engine 4.5.stable's StandardMaterial3D.
+
+shader_type spatial;
+render_mode unshaded, cull_disabled;
+uniform vec4 albedo : source_color;
+uniform sampler2D texture_albedo : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D noise_texture;
+uniform ivec2 albedo_texture_size;
+uniform float point_size : hint_range(0.1, 128.0, 0.1);
+
+uniform float roughness : hint_range(0.0, 1.0);
+uniform sampler2D texture_metallic : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform vec4 metallic_texture_channel;
+uniform sampler2D texture_roughness : hint_roughness_r, filter_linear_mipmap, repeat_enable;
+
+uniform float specular : hint_range(0.0, 1.0, 0.01);
+uniform float metallic : hint_range(0.0, 1.0, 0.01);
+
+uniform vec3 uv1_scale;
+uniform vec3 uv1_offset;
+uniform vec3 uv2_scale;
+uniform vec3 uv2_offset;
+
+
+uniform vec4 color: source_color;
+uniform vec3 fresnel_color : source_color = vec3(0.2, 0.6, 1.0);
+uniform float fresnel_power : hint_range(0.1, 100.0) = 4.0;
+uniform float fresnel_strength : hint_range(0.0, 100.0) = 1.0;
+uniform float edge_softness : hint_range(0.01, 1.0) = 0.2;
+uniform float taper_power : hint_range(0.1, 5.0) = 2.0;
+uniform float taper_strength : hint_range(0.0, 1.0) = 1.0;
+
+
+void vertex() {
+	UV = UV * uv1_scale.xy + uv1_offset.xy;
+	float taper = pow(1.0 - UV.y, taper_power);
+	//VERTEX.y = abs(VERTEX.y * 1.);
+	VERTEX.xz *= mix(1.0, taper, taper_strength);
+
+
+}
+
+void fragment() {
+	vec2 base_uv = UV;
+	vec3 view_dir = normalize(-VIEW);
+	vec3 normal = normalize(NORMAL);
+	float fresnel = pow(1.0 - dot(view_dir, normal), fresnel_power);
+	vec4 noise = texture(noise_texture, fract(vec2(UV.x, UV.y * 0.4 + TIME * 0.8)));
+	float edge_factor = abs(dot(view_dir, TANGENT));
+
+	float fade_base = clamp(1.0 - edge_factor, 0.01, 1.0);
+	float fade = pow(fade_base, fresnel_power);
+
+
+	ALBEDO = vec3(albedo.rgb) * 4.;
+	//ALPHA = clamp(UV.y - noise.r * 0.24, 0., 1.);
+	ALPHA = fade * clamp(UV.y - noise.r * 0.34, 0., 1.);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_y35ty"]
+render_priority = 0
+shader = SubResource("Shader_kddwg")
+shader_parameter/albedo = Color(2.7964017, 1.5552701, 3.4751832, 1)
+shader_parameter/noise_texture = ExtResource("1_dg5d3")
+shader_parameter/albedo_texture_size = Vector2i(0, 0)
+shader_parameter/point_size = 1.0
+shader_parameter/roughness = 1.0
+shader_parameter/metallic_texture_channel = Vector4(1, 0, 0, 0)
+shader_parameter/specular = 0.0
+shader_parameter/metallic = 0.0
+shader_parameter/uv1_scale = Vector3(1, 1, 1)
+shader_parameter/uv1_offset = Vector3(0, 0, 0)
+shader_parameter/uv2_scale = Vector3(1, 1, 1)
+shader_parameter/uv2_offset = Vector3(0, 0, 0)
+shader_parameter/color = Color(0, 0, 0, 1)
+shader_parameter/fresnel_color = Color(0.2, 0.6, 1, 1)
+shader_parameter/fresnel_power = 7.1220003350351195
+shader_parameter/fresnel_strength = 84.3330040058175
+shader_parameter/edge_softness = 1.0
+shader_parameter/taper_power = 0.36700001417262
+shader_parameter/taper_strength = 0.950000045125
+
+[sub_resource type="Shader" id="Shader_dg5d3"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_back, unshaded, depth_draw_opaque, fog_disabled, shadows_disabled;
+
+uniform sampler2D noise_texture;
+uniform float distortion_strength : hint_range(0.0, 0.1) = 0.02;
+uniform float noise_speed : hint_range(0.0, 2.0) = 0.4;
+uniform float fade_distance : hint_range(0.0, 5.0) = 2.0;
+uniform sampler2D SCREEN_TEXTURE : hint_screen_texture;
+
+void fragment() {
+    vec2 center = vec2(0.5);
+    float dist = distance(center, UV);
+    float gradient = 1.0 - smoothstep(0.0, fade_distance, dist * 4.0);
+
+    vec4 noise = texture(noise_texture, UV * 3. + vec2(0.0, TIME * noise_speed));
+
+    vec2 distortion = (noise.rg - 0.5) * distortion_strength * gradient;
+
+    vec2 screen_uv = SCREEN_UV + distortion;
+    vec3 color = texture(SCREEN_TEXTURE, screen_uv).rgb;
+
+
+    ALBEDO = color;
+    ALPHA = gradient;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_a44u2"]
+render_priority = 0
+shader = SubResource("Shader_dg5d3")
+shader_parameter/noise_texture = ExtResource("1_dg5d3")
+shader_parameter/distortion_strength = 0.00400000019
+shader_parameter/noise_speed = 2.0
+shader_parameter/fade_distance = 2.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_kddwg"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_kddwg"]
+render_priority = 0
+shader = ExtResource("2_a44u2")
+shader_parameter/albedo = Color(3.2229068, 1.408424, 2.1276064, 1)
+shader_parameter/noise_texture = ExtResource("1_dg5d3")
+shader_parameter/albedo_texture_size = Vector2i(0, 0)
+shader_parameter/point_size = 0.0
+shader_parameter/roughness = 0.0
+shader_parameter/metallic_texture_channel = Vector4(0, 0, 0, 0)
+shader_parameter/specular = 0.0
+shader_parameter/metallic = 0.0
+shader_parameter/uv1_scale = Vector3(1, 1, 1)
+shader_parameter/uv1_offset = Vector3(0, 0, 0)
+shader_parameter/uv2_scale = Vector3(1, 1, 1)
+shader_parameter/uv2_offset = Vector3(0, 0, 0)
+shader_parameter/color = Color(0, 0, 0, 1)
+shader_parameter/fresnel_color = Color(0.2, 0.6, 1, 1)
+shader_parameter/fresnel_power = 4.00000018674012
+shader_parameter/fresnel_strength = 1.0
+shader_parameter/edge_softness = 0.2
+shader_parameter/taper_power = 2.0
+shader_parameter/taper_strength = 1.0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_dg5d3"]
+top_radius = 0.1
+bottom_radius = 0.35
+height = 1.4
+cap_top = false
+
+[node name="MeshInstance3D" type="MeshInstance3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3247136, 0)
+mesh = SubResource("CylinderMesh_a44u2")
+surface_material_override/0 = SubResource("ShaderMaterial_y35ty")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(5.44, 0, 0, 0, -2.3778995e-07, 5.44, 0, -5.44, -2.3778995e-07, 0, 1.167661, 0)
+material_override = SubResource("ShaderMaterial_a44u2")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_kddwg")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.3, 0, 0, 0, 1, 0, -0.13594186, 0)
+material_override = SubResource("ShaderMaterial_kddwg")
+ignore_occlusion_culling = true
+mesh = SubResource("CylinderMesh_dg5d3")

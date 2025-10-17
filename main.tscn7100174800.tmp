@@ -1,0 +1,60 @@
+[gd_scene load_steps=9 format=3 uid="uid://dhrjgdodtih1a"]
+
+[ext_resource type="Texture2D" uid="uid://ylvcn2jabc8v" path="res://hdr.hdr" id="1_h2yge"]
+[ext_resource type="PackedScene" uid="uid://dwjuvan26mvpa" path="res://star_destroyer.glb" id="1_ig7tw"]
+[ext_resource type="PackedScene" uid="uid://tksgft7req7s" path="res://x-wing.glb" id="3_1bvp3"]
+[ext_resource type="Script" uid="uid://cmiwg820qc54l" path="res://player.gd" id="3_lquwl"]
+
+[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_lquwl"]
+panorama = ExtResource("1_h2yge")
+
+[sub_resource type="Sky" id="Sky_7mycd"]
+sky_material = SubResource("PanoramaSkyMaterial_lquwl")
+process_mode = 3
+
+[sub_resource type="Environment" id="Environment_272bh"]
+background_mode = 2
+sky = SubResource("Sky_7mycd")
+tonemap_mode = 4
+ssil_enabled = true
+sdfgi_use_occlusion = true
+glow_intensity = 0.88
+glow_bloom = 1.0
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_7mycd"]
+
+[node name="main" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_272bh")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.72587264, -0.68770975, 0.0128177, -0.06833947, -0.053563952, 0.9962232, -0.68442583, -0.72400707, -0.08587832, -64.778114, 42.487617, 37.498135)
+light_energy = 2.66
+shadow_enabled = true
+
+[node name="Sketchfab_Scene" parent="." instance=ExtResource("1_ig7tw")]
+transform = Transform3D(-40, 0, -3.4969112e-06, 0, 40, 0, 3.4969112e-06, 0, -40, 0, 0, -800)
+
+[node name="CharacterBody3D" type="CharacterBody3D" parent="." node_paths=PackedStringArray("camera_node", "camera_target", "model_node")]
+transform = Transform3D(-0.021, 0, -1.8358783e-09, 0, 0.021, 0, 1.8358783e-09, 0, -0.021, 0, 0, 0)
+script = ExtResource("3_lquwl")
+camera_node = NodePath("../camera_node")
+camera_target = NodePath("CollisionShape3D/camera_target")
+model_node = NodePath("CollisionShape3D/model_node")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CharacterBody3D"]
+transform = Transform3D(58.12, 0, 0, 0, 58.12, 0, 0, 0, 58.12, 0, 0, 0)
+shape = SubResource("CapsuleShape3D_7mycd")
+
+[node name="camera_target" type="Node3D" parent="CharacterBody3D/CollisionShape3D"]
+transform = Transform3D(-0.8193228, 0, 7.16275e-08, 0, 0.8193228, 0, -7.16275e-08, 0, -0.8193228, 0, 1.2, -5)
+
+[node name="model_node" type="Node3D" parent="CharacterBody3D/CollisionShape3D"]
+
+[node name="x-wing" parent="CharacterBody3D/CollisionShape3D/model_node" instance=ExtResource("3_1bvp3")]
+transform = Transform3D(0.017205777, 0, -5.551115e-16, 0, 0.017205777, 0, 5.551115e-16, 0, 0.017205777, 0, 0, 0)
+
+[node name="camera_node" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, -7.105428e-15, 0, 1, 0, 7.105428e-15, 0, 1, 0, 1.005, 9.87)
+fov = 70.0

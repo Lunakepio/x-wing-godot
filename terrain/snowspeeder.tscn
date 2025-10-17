@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3 uid="uid://brgvudnihidoq"]
+
+[ext_resource type="PackedScene" uid="uid://bfacmk8xkx1qn" path="res://terrain/snowspeeder_t-47.glb" id="1_ki5y5"]
+
+[node name="Sketchfab_Scene" instance=ExtResource("1_ki5y5")]
+
+[node name="Object_15" parent="Sketchfab_model/cb1466e739424d5f95283f2b8bd3f538_fbx/RootNode/Armature/Object_8/Skeleton3D" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, -1.4210855e-14, 0, 1.4210855e-14, 1, 0, 0, 0)
